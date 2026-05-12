@@ -1,0 +1,401 @@
+:root {
+    --bg-color: #282a36; /* Dracula Background */
+    --panel-bg: #44475a; /* Dracula Current Line */
+    --accent-color: #8be9fd; /* Dracula Cyan */
+    --accent-color-active: #ff79c6; /* Dracula Pink */
+    --text-color: #f8f8f2; /* Dracula Foreground */
+    --border-color: #6272a4; /* Dracula Comment */
+    --input-bg: #282a36;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Barra de herramientas */
+#toolbar {
+    background-color: #21222c;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #191a21;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    z-index: 100;
+    min-height: 60px;
+    gap: 10px;
+}
+
+button,
+input[type="text"],
+input[type="number"],
+input[type="file"]::file-selector-button {
+    background: var(--input-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 6px;
+    outline: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+input[type="number"] {
+    width: 50px;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="text"] {
+    width: 180px;
+}
+
+#zoom-val-input {
+    width: 40px;
+    text-align: center;
+    padding: 6px 5px;
+}
+
+.zoom-percent {
+    margin-left: -8px;
+    margin-right: 4px;
+    color: #999;
+}
+
+button:hover,
+input[type="file"]::file-selector-button:hover {
+    background: var(--panel-bg);
+    border-color: var(--accent-color);
+    cursor: pointer;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.separator {
+    border-left: 1px solid var(--border-color);
+    height: 25px;
+    margin: 0 10px;
+}
+
+/* Herramientas y Propiedades */
+#tool-selector button {
+    font-size: 18px;
+    padding: 6px 10px;
+}
+
+.tool-btn.active, .style-btn.active {
+    background: var(--accent-color-active);
+    border-color: var(--accent-color-active);
+    color: var(--text-color);
+    box-shadow: 0 0 8px rgba(255, 121, 198, 0.5);
+}
+
+/* Tool Dropdowns */
+.tool-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.tool-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 1000;
+    min-width: 150px;
+    margin-top: 8px;
+}
+
+/* Show dropdown class */
+.tool-dropdown.show {
+    display: block;
+}
+
+.tool-option-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+#color-palette {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 0 5px;
+}
+
+.color-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.color-swatch:hover {
+    transform: scale(1.15);
+    border-color: var(--accent-color);
+}
+
+.color-swatch.active {
+    border-color: var(--text-color);
+    transform: scale(1.15);
+}
+
+.custom-color-input {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.style-btn {
+    font-family: serif;
+    font-size: 16px;
+    padding: 4px 10px;
+}
+
+.brush-size-input {
+    width: 100px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Barra de Progreso */
+#progress-container {
+    width: 100%;
+    height: 4px;
+    background-color: var(--bg-color);
+    position: relative;
+    z-index: 99;
+}
+
+#progress-bar {
+    height: 100%;
+    background-color: var(--accent-color);
+    width: 0%;
+    transition: width 0.1s linear;
+}
+
+/* Contenedor del PDF */
+#main-view {
+    flex-grow: 1;
+    overflow: auto;
+    padding: 30px;
+    background-color: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.page-container {
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    background: white;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.pdf-canvas {
+    display: block;
+    position: relative;
+    z-index: 1;
+    transform-origin: 0 0;
+}
+
+.annotation-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 20; /* Encima de todo para que los enlaces funcionen */
+    pointer-events: none;
+    transform-origin: 0 0;
+}
+
+.annotation-layer a {
+    position: absolute;
+    display: block;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.annotation-layer.pass-through a {
+    pointer-events: none;
+}
+
+.annotation-layer a:hover {
+    background-color: rgba(255, 255, 0, 0.1);
+    box-shadow: 0 0 0 1px rgba(255, 255, 0, 0.5);
+}
+
+.drawing-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none; /* Por defecto deja pasar clicks, se activa por JS */
+    z-index: 5;
+    transform-origin: 0 0;
+}
+
+/* Capa superpuesta para los textos */
+.textLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 10 !important; /* Forzamos prioridad sobre pdf_viewer.css */
+    pointer-events: none; /* Importante para que el canvas de dibujo reciba eventos si es necesario */
+    transform-origin: 0 0;
+    line-height: 1.0; /* Crucial para el posicionamiento correcto del texto PDF */
+}
+
+.pdf-text-annotation {
+    position: absolute;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #000;
+    font-family: Helvetica, sans-serif;
+    padding: 4px;
+    min-width: 20px;
+    min-height: 24px;
+    outline: none;
+    cursor: move;
+    transform: translate(0, -50%);
+    pointer-events: auto;
+    white-space: nowrap;
+    border-radius: 3px;
+    resize: both;
+    overflow: hidden;
+    max-width: 100%;
+}
+
+.pdf-text-annotation:hover {
+    border: 1px dashed var(--accent-color);
+}
+
+.pdf-text-annotation.selected {
+    background: rgba(139, 233, 253, 0.1);
+    border: 1px dashed var(--accent-color);
+    box-shadow: 0 0 5px var(--accent-color);
+}
+
+/* Translate Sidebar */
+#translate-sidebar {
+    position: fixed;
+    top: 0;
+    right: -350px; /* Oculto por defecto */
+    width: 340px;
+    height: 100%;
+    background-color: var(--panel-bg);
+    border-left: 1px solid var(--border-color);
+    box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+    z-index: 1050; /* Por encima de la barra de herramientas */
+    display: flex;
+    flex-direction: column;
+    transition: right 0.4s ease-in-out;
+    color: var(--text-color);
+}
+
+#translate-sidebar.show {
+    right: 0; /* Visible */
+}
+
+#translate-sidebar .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #21222c;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#translate-sidebar .sidebar-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+#close-translate-sidebar {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    font-size: 28px;
+    line-height: 1;
+    padding: 0 5px;
+}
+
+#translate-sidebar .sidebar-content {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex-grow: 1;
+    overflow: auto;
+}
+
+#translate-sidebar .language-selectors {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+#translate-sidebar #source-text {
+    min-height: 150px;
+    resize: vertical;
+}
+
+#translate-sidebar #translate-action-btn {
+    background-color: var(--accent-color-active);
+    border-color: var(--accent-color-active);
+    font-weight: bold;
+}
+
+#translate-sidebar #translation-output {
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    min-height: 150px;
+    padding: 8px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-y: auto;
+    flex-grow: 1;
+}

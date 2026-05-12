@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon PDF Reader & Editor</title>
+    <!-- Librería PDF.js para visualizar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <!-- Librería pdf-lib para editar y guardar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf_viewer.css">
+</head>
+<body>
+
+    <div id="toolbar">
+        <div class="toolbar-group">
+            <input type="file" id="file-input" accept="application/pdf" title="Abrir PDF">
+        </div>
+        <div class="separator"></div>
+        <div class="toolbar-group">
+            <button id="prev-page" title="Página anterior">‹</button>
+            <span class="page-indicator">
+                <input type="number" id="page-num" value="1" min="1">
+                / <span id="page-count">0</span>
+            </span>
+            <button id="next-page" title="Página siguiente">›</button>
+        </div>
+        <div class="separator"></div>
+        <div class="toolbar-group">
+            <button id="zoom-out" title="Alejar">-</button>
+            <input type="text" id="zoom-val-input" value="100">
+            <span class="zoom-percent">%</span>
+            <button id="zoom-in" title="Acercar">+</button>
+            <button id="fit-page-btn" title="Ajustar a página">⛶</button>
+            <button id="rotate-page-btn" title="Girar página actual">↻</button>
+        </div>
+        <div class="separator"></div>
+        <div class="toolbar-group">
+            <button id="translate-btn" title="Traducir texto">🌐</button>
+        </div>
+        <div class="separator"></div>
+
+        <!-- Herramientas -->
+        <div class="toolbar-group" id="tool-selector">
+            <!-- Cursor -->
+            <div class="tool-wrapper">
+                <button id="cursor-tool" class="tool-btn active" title="Mover/Seleccionar">👆</button>
+            </div>
+
+            <!-- Text Tool -->
+            <div class="tool-wrapper">
+                <button id="text-tool" class="tool-btn" title="Añadir Texto">T</button>
+                <div class="tool-dropdown">
+                    <div class="tool-option-row">
+                        <button class="style-btn" data-style="bold" title="Negrita"><b>B</b></button>
+                        <button class="style-btn" data-style="italic" title="Cursiva"><i>I</i></button>
+                        <input type="number" class="font-size-input" value="16" min="8" max="72" title="Tamaño fuente"> px
+                    </div>
+                    <div class="tool-option-row color-palette">
+                        <div class="color-swatch" style="background: #000000;" data-color="#000000"></div>
+                        <div class="color-swatch" style="background: #f87171;" data-color="#f87171"></div>
+                        <div class="color-swatch" style="background: #60a5fa;" data-color="#60a5fa"></div>
+                        <div class="color-swatch" style="background: #4ade80;" data-color="#4ade80"></div>
+                        <input type="color" class="custom-color-input" value="#000000" title="Color personalizado">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Draw Tool -->
+            <div class="tool-wrapper">
+                <button id="draw-tool" class="tool-btn" title="Dibujar">✏️</button>
+                <div class="tool-dropdown">
+                    <div class="tool-option-row">
+                        Grosor: <input type="range" class="brush-size-input" min="1" max="20" value="2">
+                    </div>
+                    <div class="tool-option-row color-palette">
+                        <div class="color-swatch active" style="background: #000000;" data-color="#000000"></div>
+                        <div class="color-swatch" style="background: #f87171;" data-color="#f87171"></div>
+                        <div class="color-swatch" style="background: #60a5fa;" data-color="#60a5fa"></div>
+                        <div class="color-swatch" style="background: #4ade80;" data-color="#4ade80"></div>
+                        <input type="color" class="custom-color-input" value="#000000" title="Color personalizado">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Highlight Tool -->
+            <div class="tool-wrapper">
+                <button id="highlight-tool" class="tool-btn" title="Subrayar">🖍️</button>
+                <div class="tool-dropdown">
+                    <div class="tool-option-row">
+                        Grosor: <input type="range" class="brush-size-input" min="10" max="50" value="15">
+                    </div>
+                    <div class="tool-option-row color-palette">
+                        <div class="color-swatch" style="background: #fbbf24;" data-color="#fbbf24"></div>
+                        <div class="color-swatch" style="background: #a3e635;" data-color="#a3e635"></div>
+                        <div class="color-swatch" style="background: #60a5fa;" data-color="#60a5fa"></div>
+                        <div class="color-swatch" style="background: #f87171;" data-color="#f87171"></div>
+                        <input type="color" class="custom-color-input" value="#fbbf24" title="Color personalizado">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eraser -->
+            <div class="tool-wrapper">
+                <button id="eraser-tool" class="tool-btn" title="Goma de Borrar">🧼</button>
+            </div>
+        </div> 
+        <div class="toolbar-group" style="margin-left: auto;">
+            <input type="text" id="filename-input" placeholder="nombre_editado.pdf">
+            <button id="save-btn" title="Guardar PDF">💾</button>
+        </div>
+    </div>
+
+    <div id="progress-container" class="hidden">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="main-view">
+        <!-- Los contenedores de las páginas se insertarán aquí dinámicamente -->
+    </div>
+
+    <div id="translate-sidebar">
+        <div class="sidebar-header">
+            <h3>Traductor</h3>
+            <button id="close-translate-sidebar" title="Cerrar">&times;</button>
+        </div>
+        <div class="sidebar-content">
+            <div class="language-selectors">
+                <select id="source-lang" title="Idioma de origen">
+                    <option value="auto">Detectar idioma</option>
+                    <option value="en">Inglés</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Francés</option>
+                    <option value="de">Alemán</option>
+                    <option value="pt">Portugués</option>
+                </select>
+                <span>→</span>
+                <select id="target-lang" title="Idioma de destino">
+                    <option value="es">Español</option>
+                    <option value="en">Inglés</option>
+                    <option value="fr">Francés</option>
+                    <option value="de">Alemán</option>
+                    <option value="pt">Portugués</option>
+                </select>
+            </div>
+            <textarea id="source-text" placeholder="Selecciona texto del PDF o escribe aquí..."></textarea>
+            <button id="translate-action-btn">Traducir</button>
+            <div id="translation-output"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script> 
+    <script src="pages.js"></script>
+    <script src="tools.js"></script>
+</body>
+</html>
